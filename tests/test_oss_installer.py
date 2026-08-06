@@ -180,6 +180,7 @@ def test_install_uses_fixed_slots_because_venvs_cannot_be_renamed():
     assert "staging.replace" not in source
 
 
+@pytest.mark.skipif(os.name == "nt", reason="launchers are .cmd files on Windows; symlink flow is POSIX (e2e covers Windows)")
 def test_managed_uninstall_removes_only_owned_runtime_and_restores_launcher(
     tmp_path, monkeypatch
 ):
@@ -208,6 +209,7 @@ def test_managed_uninstall_removes_only_owned_runtime_and_restores_launcher(
     assert unrelated.read_text() == "keep"
 
 
+@pytest.mark.skipif(os.name == "nt", reason="launchers are .cmd files on Windows; symlink flow is POSIX (e2e covers Windows)")
 def test_managed_uninstall_does_not_remove_unowned_launcher(tmp_path, monkeypatch):
     module = _module()
     monkeypatch.setattr(module.os, "name", "posix")
@@ -240,6 +242,7 @@ def test_managed_paths_reject_home_root_and_nested_command_dir(tmp_path):
             raise AssertionError(f"unsafe paths accepted: {runtime}, {commands}")
 
 
+@pytest.mark.skipif(os.name == "nt", reason="symlink creation needs privileges on Windows")
 def test_managed_paths_reject_symlinked_runtime_root(tmp_path):
     module = _module()
     target = tmp_path / "target"
