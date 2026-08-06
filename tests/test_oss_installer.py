@@ -229,11 +229,15 @@ def test_managed_uninstall_does_not_remove_unowned_launcher(tmp_path, monkeypatc
 
 def test_managed_paths_reject_home_root_and_nested_command_dir(tmp_path):
     module = _module()
-    for runtime, commands in (
+    pairs = [
         (Path("/"), tmp_path / "bin"),
         (Path.home(), tmp_path / "bin"),
-        (tmp_path / "managed", tmp_path / "managed/bin"),
-    ):
+    ]
+    # runtime/bin is the legitimate default layout on Windows only; a deeper
+    # (or any other) nesting must still be rejected on every platform.
+    nested = tmp_path / "managed" / ("bin" if os.name != "nt" else "bin/sub")
+    pairs.append((tmp_path / "managed", nested))
+    for runtime, commands in pairs:
         try:
             module._validate_managed_paths(runtime, commands)
         except ValueError:
