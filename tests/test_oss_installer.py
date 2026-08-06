@@ -5,6 +5,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 # The installer lives at scripts/install-custodian.py in the dev monorepo and
 # at the repo root in the published release tree — accept both layouts.
 _INSTALLER_CANDIDATES = (
@@ -75,6 +77,7 @@ def test_python_version_preflight_rejected(monkeypatch, capsys):
     assert "Python 3.11" in capsys.readouterr().err
 
 
+@pytest.mark.skipif(os.name == "nt", reason="XDG data home is a POSIX concept; Windows uses LOCALAPPDATA")
 def test_empty_xdg_data_home_falls_back_to_home(monkeypatch):
     """An empty (set-but-blank) XDG_DATA_HOME must fall back, not resolve to cwd."""
     m = _module()
